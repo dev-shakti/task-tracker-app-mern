@@ -1,5 +1,15 @@
-export default function App(){
-  return <>
-  <h1 className="text-5xl text-red-500">Hello</h1>
-  </>
+import Footer from "./component/Footer";
+import Header from "./component/Header";
+import Home from "./pages/Home";
+
+export default function App() {
+  return (
+    <div className="h-screen w-full flex flex-col">
+      <Header />
+      <div className="flex-1">
+        <Home />
+      </div>
+      <Footer />
+    </div>
+  );
 }
