@@ -35,6 +35,7 @@ export async function addTask(req, res) {
 }
 
 export async function getAllTasks(req, res) {
+
   try {
     const tasks = await Task.find({}).sort({ createdAt: -1 });
 

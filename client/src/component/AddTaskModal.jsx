@@ -7,6 +7,7 @@ export default function AddTaskModal({
   onSubmit,
   errors,
   onChange,
+  editedTask,
 }) {
   if (!isOpen) return null;
 
@@ -21,7 +22,9 @@ export default function AddTaskModal({
           <FiX size={20} />
         </button>
 
-        <h2 className="text-xl font-semibold mb-4">Add Task</h2>
+        <h2 className="text-xl font-semibold mb-4">
+          {editedTask ? "Edit Task" : "Add Task"}
+        </h2>
 
         <form onSubmit={onSubmit} className="space-y-4">
           {/* Title */}
@@ -106,7 +109,7 @@ export default function AddTaskModal({
             type="submit"
             className="w-full px-4 py-2 rounded-md transition bg-sky-500 hover:bg-sky-600 text-white"
           >
-            Add Task
+            {editedTask ? "Save Task" : "Add Task"}
           </button>
         </form>
       </div>

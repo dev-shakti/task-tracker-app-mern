@@ -5,7 +5,7 @@ export default function TaskCard({ task,onDeleteTask,onEditTask }) {
     <div className="bg-white rounded-lg shadow-sm p-5 border border-slate-200 relative">
       <div className="absolute top-3 right-3 flex gap-3">
         <button
-          //onClick={() => onEditTask(task)}
+          onClick={() => onEditTask(task)}
           className="text-slate-400 hover:text-sky-500 transition"
           title="Edit task"
         >
