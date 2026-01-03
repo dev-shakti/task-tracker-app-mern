@@ -1,30 +1,33 @@
-import express from "express"
-import cors from "cors"
-import dotenv from "dotenv"
-import ConnectToDB from "./db/db.js"
-import taskRoute from "./route/task.route.js"
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import ConnectToDB from "./db/db.js";
+import taskRoute from "./route/task.route.js";
 
-dotenv.config()
+dotenv.config();
 
 //db call
-ConnectToDB()
+ConnectToDB();
 
 //initialize app
-const app=express()
+const app = express();
 
 //loading env variables
-const PORT=process.env.PORT || 3000
+const PORT = process.env.PORT || 3000;
 
 //middlware
-app.use(express.json())
-app.use(cors( {
-  "origin":process.env.CLIENT_URL
-}))
+app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 
 //routes
-app.use("/api/task",taskRoute)
+app.use("/api/task", taskRoute);
 
 app.listen(PORT, () => {
-    console.log(`App listening to port:${PORT}`)
-})
-
+  console.log(`App listening to port:${PORT}`);
+});
