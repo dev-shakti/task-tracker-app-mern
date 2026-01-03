@@ -1,4 +1,4 @@
-import Task from "../model/task.model";
+import Task from "../model/task.model.js";
 
 export async function addTask(req, res) {
   const { title, description, status, priority, dueDate } = req.body;
