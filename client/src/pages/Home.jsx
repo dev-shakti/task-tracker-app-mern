@@ -3,29 +3,97 @@ import { MdOutlineTaskAlt } from "react-icons/md";
 import TaskCard from "../component/TaskCard";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import AddTaskModal from "../component/AddTaskModal";
+import toast from "react-hot-toast";
+
+
+const initialFormData = {
+  title: "",
+  description: "",
+  status: "Pending",
+  priority: "medium",
+  dueDate: "",
+};
+
 export default function Home() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState(initialFormData);
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const newErrors = {};
+
+    if (!formData.title.trim()) newErrors.title = "Title is required";
+    if (!formData.dueDate) newErrors.dueDate = "Due date is required";
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+       toast.error("Please fix form errors");
+      return;
+    }
+
+    try {
+      const { data } = await axios.post(
+        `${import.meta.env.VITE_API_URL}/task`,
+        formData
+      );
+
+      if (data?.success) {
+        toast.success("Task added successfully 🎉");
+        fetchTasks();
+        setIsModalOpen(false);
+        setFormData(initialFormData);
+        setErrors({});
+      }
+    } catch (error) {
+       toast.error("Failed to add task");
+      console.log(error);
+    }
+  };
+
+  const handleDeleteTask = async (currentTaskId) => {
+
+    try {
+      const { data } = await axios.delete(
+        `${import.meta.env.VITE_API_URL}/task/${currentTaskId}`
+      );
+      if (data?.success) {
+        fetchTasks();
+         toast.success("Task deleted successfully 🎉");
+      }
+    } catch (error) {
+       toast.error("Failed to delete task");
+      console.log(error);
+    }
+  };
+
+  async function fetchTasks() {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/task`);
+      if (data?.success) {
+        setTasks(data.tasks);
+      }
+    } catch (error) {
+      setError(error.message);
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    async function fetchTasks() {
-      setLoading(true);
-      setError(null);
-      try {
-        const { data } = await axios.get(
-          `${import.meta.env.VITE_API_URL}/task`
-        );
-        if (data?.success) {
-          setTasks(data.tasks);
-        }
-      } catch (error) {
-        setError(error.message);
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    }
     fetchTasks();
   }, []);
 
@@ -38,28 +106,48 @@ export default function Home() {
   }
 
   return (
-    <main className="w-full h-full bg-slate-100  px-4 py-12 lg:py-20">
-      <div className="container mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="flex items-center gap-2 text-2xl lg:text-3xl font-semibold text-slate-800">
-            <MdOutlineTaskAlt className="text-sky-500 text-2xl" />
-            Task List
-          </h2>
+    <>
+      <main className="w-full h-full bg-slate-100  px-4 py-12 lg:py-20">
+        <div className="container mx-auto">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="flex items-center gap-2 text-2xl lg:text-3xl font-semibold text-slate-800">
+              <MdOutlineTaskAlt className="text-sky-500 text-2xl" />
+              Task List
+            </h2>
 
-          <button className="flex items-center gap-2 cursor-pointer bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-md text-sm transition">
-            <FiPlus className="text-lg" />
-            Add Task
-          </button>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center gap-2 cursor-pointer bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-md text-sm transition"
+            >
+              <FiPlus className="text-lg" />
+              Add Task
+            </button>
+          </div>
+          {/* tasklist */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {tasks.length === 0 ? (
+              <p>No Task found</p>
+            ) : (
+              tasks.map((task) => (
+                <TaskCard
+                  key={task._id}
+                  task={task}
+                  onDeleteTask={handleDeleteTask}
+                />
+              ))
+            )}
+          </div>
         </div>
-        {/* tasklist */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {tasks.length === 0 ? (
-            <p>No Task found</p>
-          ) : (
-            tasks.map((task) => <TaskCard key={task._id} task={task} />)
-          )}
-        </div>
-      </div>
-    </main>
+      </main>
+      <AddTaskModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        formData={formData}
+        setFormData={setFormData}
+        onSubmit={handleSubmit}
+        errors={errors}
+        onChange={handleChange}
+      />
+    </>
   );
 }

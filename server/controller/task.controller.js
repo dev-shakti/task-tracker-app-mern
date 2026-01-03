@@ -84,6 +84,7 @@ export async function updateTask(req, res) {
 
 export async function removeTask(req, res) {
   const { id } = req.params;
+  
   try {
     const deletedTask = await Task.findByIdAndDelete(id);
 
